@@ -1,5 +1,9 @@
 package model;
 
+/**
+ *
+ * @author LENOVO
+ */
 
 public class Movie {
     

@@ -176,7 +176,22 @@ public class LoginFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
+        String username = jTextField1.getText();
+        String password = new String(jPasswordField1.getPassword());
+        
+        if (username.equals("admin") && password.equals("admin")) {
+            // Login success
+            javax.swing.JOptionPane.showMessageDialog(this, "Login Successful!");
+            
+            // Open AdminMainFrame
+            new AdminMainFrame().setVisible(true);
+            
+            // Close LoginFrame
+            this.dispose();
+        } else {
+            // Login failed
+            javax.swing.JOptionPane.showMessageDialog(this, "Invalid Username or Password", "Login Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed

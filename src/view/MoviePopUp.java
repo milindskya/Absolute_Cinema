@@ -15,18 +15,122 @@ public class MoviePopUp extends javax.swing.JDialog {
     /**
      * Creates new form MoviePopUp
      */
+    private controller.MovieController controller;
+    private model.Movie movieToEdit;
+
+    public void setController(controller.MovieController controller) {
+        this.controller = controller;
+    }
+
+    public void setMovieData(model.Movie movie) {
+        this.movieToEdit = movie;
+        jTextField1.setText(movie.getTitle());
+        jComboBox1.setSelectedItem(movie.getGenre());
+        jTextField2.setText(String.valueOf(movie.getYear()));
+        jTextField3.setText(String.valueOf(movie.getDurationMinutes()));
+        jButton1.setText("Update");
+    }
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
+        // VALIDATION
+        String title = jTextField1.getText().trim();
+        String yearStr = jTextField2.getText().trim();
+        String durationStr = jTextField3.getText().trim();
+        String genre = (String) jComboBox1.getSelectedItem(); 
+
+
+        if (util.ValidationUtil.isEmptyField(title) || util.ValidationUtil.isEmptyField(yearStr) || util.ValidationUtil.isEmptyField(durationStr)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "All fields are required!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (!util.ValidationUtil.isValidNumber(yearStr)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Year must be a number!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        if (!util.ValidationUtil.isValidNumber(durationStr)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Duration must be a number!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        int year;
+        int duration;
+
+        try {
+            year = Integer.parseInt(yearStr);
+            duration = Integer.parseInt(durationStr);
+        } catch (NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Release Year and Duration must be in number.",
+                "Validation Error",
+                javax.swing.JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+
+        if (!util.ValidationUtil.isValidYear(year)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Year must be between 1900 and 2030!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        if (!util.ValidationUtil.isPositiveInteger(duration)) {
+             javax.swing.JOptionPane.showMessageDialog(this, "Duration must be positive!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // CHECK DUPLICATE TITLE
+        String currentId = (movieToEdit != null) ? movieToEdit.getId() : null;
+        if (controller.existsDuplicateTitle(title, currentId)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Movie with this title already exists!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (movieToEdit == null) {
+            // ADD NEW MOVIE
+            // Generate ID
+            // Perform Add New Movie
+            
+            // Generate incremental ID
+            String id = controller.generateNextId();
+            
+            model.Movie newMovie = new model.Movie(id, title, genre, year, duration);
+            controller.addMovie(newMovie);
+            javax.swing.JOptionPane.showMessageDialog(this, "Movie Added Successfully!");
+        } else {
+            // UPDATE EXISTING MOVIE
+            model.Movie updatedMovie = new model.Movie(movieToEdit.getId(), title, genre, year, duration);
+            controller.updateMovie(movieToEdit.getId(), updatedMovie);
+            javax.swing.JOptionPane.showMessageDialog(this, "Movie Updated Successfully!");
+        }
+        
+        this.dispose();
+    }
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {
+        this.dispose();
+    }
+    // </editor-fold>
+
     public MoviePopUp(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        // Add listeners manually since they were missing in the form file
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
     }
-
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         jLabel1 = new javax.swing.JLabel();
@@ -113,7 +217,7 @@ public class MoviePopUp extends javax.swing.JDialog {
         );
 
         pack();
-    }// </editor-fold>//GEN-END:initComponents
+    }// </editor-fold>                        
 
     /**
      * @param args the command line arguments
