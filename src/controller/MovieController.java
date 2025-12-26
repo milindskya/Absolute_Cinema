@@ -155,8 +155,9 @@ public class MovieController {
         return String.format("M%03d", maxId + 1);
     }
     
+ 
     
-    // ========== DASHBOARD STATISTICS METHODS ==========
+    
     
     // Get total count of movies
     public int getTotalMovieCount() {
