@@ -677,7 +677,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
     
-    // ========== LOAD TABLE DATA ==========
+    // Load Table data
     private void loadTableData() {
         // Get model from table
         javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) jTable1.getModel();
