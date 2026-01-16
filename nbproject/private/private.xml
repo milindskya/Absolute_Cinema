@@ -4,10 +4,11 @@
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
             <file>file:/D:/Islington/Coursework/Year%202/DSA/Theatre/src/view/LoginFrame.java</file>
-            <file>file:/D:/Islington/Coursework/Year%202/DSA/Theatre/src/view/AdminMainFrame.java</file>
-            <file>file:/D:/Islington/Coursework/Year%202/DSA/Theatre/src/view/MoviePopUp.java</file>
             <file>file:/D:/Islington/Coursework/Year%202/DSA/Theatre/src/model/Movie.java</file>
             <file>file:/D:/Islington/Coursework/Year%202/DSA/Theatre/src/view/EditPopUp.java</file>
+            <file>file:/D:/Islington/Coursework/Year%202/DSA/Theatre/src/util/ValidationUtil.java</file>
+            <file>file:/D:/Islington/Coursework/Year%202/DSA/Theatre/src/view/AdminMainFrame.java</file>
+            <file>file:/D:/Islington/Coursework/Year%202/DSA/Theatre/src/controller/MovieController.java</file>
         </group>
     </open-files>
 </project-private>

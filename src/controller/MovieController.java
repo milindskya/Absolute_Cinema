@@ -5,202 +5,439 @@ package controller;
  * @author LENOVO
  */
 
-
 import model.Movie;
 import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.Queue;
 import java.util.HashSet;
 import java.util.Set;
 
-
 public class MovieController {
+
+    private ArrayList<Movie> movieList;
     
-    //ArrayList 
-    private ArrayList<Movie> movieList;           // Stores all movies
+
+    // Custom Queue (MovieQueue.java)
+    private MovieQueue recentlyAddedQueue;
+
+    // Custom Stack (MovieStack.java)
+    private MovieStack deletedStack;
     
-    // Queue to track recently added movies 
-    private Queue<Movie> recentlyAddedQueue;      // Recently added movies
-    
-    // Constructor - initializes the data structures
+    //Stores no of ticket sold
+    private int ticketsSold;
+
+
     public MovieController() {
         movieList = new ArrayList<Movie>();
-        recentlyAddedQueue = new LinkedList<Movie>(); // LinkedList works as Queue
-        
-        // Hardcoded dummy data for Milestone 1 MVP
+        recentlyAddedQueue = new MovieQueue(5);
+        deletedStack = new MovieStack(100);
+        ticketsSold = 0;
+
+
         addMovie(new Movie("M001", "The Dark Knight", "Action", 2008, 152));
         addMovie(new Movie("M002", "Inception", "Sci-Fi", 2010, 148));
         addMovie(new Movie("M003", "The Lion King", "Animated", 1994, 88));
         addMovie(new Movie("M004", "Titanic", "Romance", 1997, 195));
         addMovie(new Movie("M005", "Avatar", "Sci-Fi", 2009, 162));
     }
-    
-    // CREATE - Add a new movie to the list
-    // Returns true if added successfully, false if duplicate ID exists
+
+    // Create
     public boolean addMovie(Movie movie) {
-        // Check for duplicate ID
+        if (movie == null) {
+            return false;
+        }
+
         if (existsById(movie.getId())) {
-            return false; // Duplicate found, cannot add
+            return false;
         }
-        
-        // Add to main list
+
         movieList.add(movie);
-        
-        // Add to recently added queue
-        recentlyAddedQueue.add(movie);
-        
-        // Keep only last 5 in queue
-        if (recentlyAddedQueue.size() > 5) {
-            recentlyAddedQueue.poll(); // Remove oldest
+
+        if (recentlyAddedQueue.isFull()) {
+            recentlyAddedQueue.dequeue();
         }
-        
-        return true; // Successfully added
+        recentlyAddedQueue.enqueue(movie);
+
+        return true;
     }
-    
-    // READ - Get all movies
+
+    // Read
     public ArrayList<Movie> getAllMovies() {
         return movieList;
     }
-    
-    // READ - Get a single movie by ID
-    // Returns the movie if found, or null if not found
+
     public Movie getMovieById(String id) {
-        for (Movie movie : movieList) {
+        if (id == null) return null;
+
+        for (int i = 0; i < movieList.size(); i++) {
+            Movie movie = movieList.get(i);
             if (movie.getId().equals(id)) {
-                return movie; // Found it
+                return movie;
             }
         }
-        return null; // Not found
+        return null;
     }
-    
-    // UPDATE - Update an existing movie
-    // Returns true if updated, false if movie not found
+
+    // UPDATE
+    public boolean updateMovie(String id, String title, String genre, int year, int duration) {
+        Movie movie = getMovieById(id);
+        if (movie == null) {
+            return false;
+        }
+
+        movie.setTitle(title);
+        movie.setGenre(genre);
+        movie.setYear(year);
+        movie.setDurationMinutes(duration);
+
+        return true;
+    }
+
+    // EditPopUp (updateMovie(id, Movie))
     public boolean updateMovie(String id, Movie updatedMovie) {
-        // Find the movie by ID
-        for (int i = 0; i < movieList.size(); i++) {
-            if (movieList.get(i).getId().equals(id)) {
-                // Update the movie at this position
-                movieList.set(i, updatedMovie);
-                return true; // Successfully updated
-            }
+        if (updatedMovie == null) {
+            return false;
         }
-        return false; // Movie not found
+
+        return updateMovie(
+                id,
+                updatedMovie.getTitle(),
+                updatedMovie.getGenre(),
+                updatedMovie.getYear(),
+                updatedMovie.getDurationMinutes()
+        );
     }
-    
-    // DELETE - Remove a movie by ID
-    // Returns true if deleted, false if not found
+
+    // Delete (Stroes the deleted data in a stack for undo delete feature)
     public boolean deleteMovie(String id) {
-        for (int i = 0; i < movieList.size(); i++) {
-            if (movieList.get(i).getId().equals(id)) {
-                movieList.remove(i);
-                return true; // Successfully deleted
-            }
+        Movie movie = getMovieById(id);
+        if (movie == null) {
+            return false;
         }
-        return false; // Movie not found
+
+        deletedStack.push(movie);
+        movieList.remove(movie);
+
+        return true;
     }
-    
-    // Check if a movie with this ID already exists
+
+    // Undo Delete
+    public boolean undoLastDelete() {
+        Movie movie = deletedStack.pop();
+
+        if (movie == null) {
+            return false;
+        }
+
+        movieList.add(movie);
+
+        if (recentlyAddedQueue.isFull()) {
+            recentlyAddedQueue.dequeue();
+        }
+        recentlyAddedQueue.enqueue(movie);
+
+        return true;
+    }
+
+    // Duplicate checks
     public boolean existsById(String id) {
-        for (Movie movie : movieList) {
-            if (movie.getId().equals(id)) {
-                return true; // Duplicate found
+        if (id == null) return false;
+
+        for (int i = 0; i < movieList.size(); i++) {
+            Movie movie = movieList.get(i);
+            if (movie.getId().equalsIgnoreCase(id)) {
+                return true;
             }
         }
-        return false; // No duplicate
+        return false;
     }
-    
-    // Check if a movie with this title already exists (excluding a specific ID)
-    // Used to prevent duplicate titles when editing
+
     public boolean existsDuplicateTitle(String title, String excludeId) {
-        for (Movie movie : movieList) {
-            // Skip the movie we're editing
+        if (title == null) return false;
+
+        for (int i = 0; i < movieList.size(); i++) {
+            Movie movie = movieList.get(i);
+
             if (excludeId != null && movie.getId().equals(excludeId)) {
                 continue;
             }
-            // Check if title matches 
+
             if (movie.getTitle().equalsIgnoreCase(title)) {
-                return true; // Duplicate title found
+                return true;
             }
         }
-        return false; // No duplicate title
+        return false;
     }
-    
-    // Get recently added movies for home 
+
+    // Recently Added
     public ArrayList<Movie> getRecentlyAddedMovies() {
-        return new ArrayList<Movie>(recentlyAddedQueue);
+        return recentlyAddedQueue.toList();
     }
-    
-    
-    // Generate Next Incremental ID
+
+    // Generate next ID
     public String generateNextId() {
-        int maxId = 0;
-        
-        for (Movie movie : movieList) {
+        int max = 0;
+
+        for (int i = 0; i < movieList.size(); i++) {
+            Movie movie = movieList.get(i);
             String id = movie.getId();
-            // Assuming ID format is "M" followed by digits
-            if (id.startsWith("M")) {
+
+            if (id != null && id.startsWith("M")) {
                 try {
-                    int idNum = Integer.parseInt(id.substring(1));
-                    if (idNum > maxId) {
-                        maxId = idNum;
+                    int num = Integer.parseInt(id.substring(1));
+                    if (num > max) {
+                        max = num;
                     }
                 } catch (NumberFormatException e) {
-                    // Ignore malformed IDs
                 }
             }
         }
-        
-        // Return next ID formatted with leading zeros if desired, or simple concatenation
-        // Using %03d for 3 digits padding (e.g. M006) matching current dummy data
-        return String.format("M%03d", maxId + 1);
+
+        int next = max + 1;
+        return String.format("M%03d", next);
     }
-    
- 
-    
-    
-    
-    // Get total count of movies
-    public int getTotalMovieCount() {
+
+    // Dashboard stats
+    public int getTotalMovies() {
         return movieList.size();
     }
-    
-    // Get number of unique genres using HashSet
-    public int getUniqueGenreCount() {
+
+    public int getUniqueGenresCount() {
         Set<String> genres = new HashSet<String>();
-        for (Movie movie : movieList) {
+
+        for (int i = 0; i < movieList.size(); i++) {
+            Movie movie = movieList.get(i);
             genres.add(movie.getGenre());
         }
+
         return genres.size();
     }
-    
-    // Get average duration of all movies
+
     public double getAverageDuration() {
         if (movieList.isEmpty()) {
-            return 0.0;
+            return 0;
         }
-        
-        int totalDuration = 0;
-        for (Movie movie : movieList) {
-            totalDuration += movie.getDurationMinutes();
+
+        int total = 0;
+        for (int i = 0; i < movieList.size(); i++) {
+            total += movieList.get(i).getDurationMinutes();
         }
-        return (double) totalDuration / movieList.size();
+
+        return (double) total / movieList.size();
     }
-    
-    // Get recently added movies as formatted string (for TextArea)
-    public String getRecentlyAddedAsString() {
+
+    public String getRecentlyAddedMoviesAsString() {
         ArrayList<Movie> recent = getRecentlyAddedMovies();
-        
+
         if (recent.isEmpty()) {
             return "No movies added yet.";
         }
-        
-        StringBuilder sb = new StringBuilder();
+
+        String output = "";
         for (int i = 0; i < recent.size(); i++) {
-            sb.append(recent.get(i).getTitle());
+            output = output + recent.get(i).getTitle();
             if (i < recent.size() - 1) {
-                sb.append("\n"); // New line between movies
+                output = output + "\n";
             }
         }
-        return sb.toString();
+
+        return output;
     }
+
+    // Sorting Release Date(Latest Release)
+    public void sortByLatestRelease() {
+        int n = movieList.size();
+
+        for (int i = 0; i < n - 1; i++) {
+            int maxIndex = i;
+
+            for (int j = i + 1; j < n; j++) {
+                if (movieList.get(j).getYear() > movieList.get(maxIndex).getYear()) {
+                    maxIndex = j;
+                }
+            }
+
+            if (maxIndex != i) {
+                Movie temp = movieList.get(i);
+                movieList.set(i, movieList.get(maxIndex));
+                movieList.set(maxIndex, temp);
+            }
+        }
+    }
+
+    // Sorting Duration(Desc)
+    public void sortByDuration() {
+        int n = movieList.size();
+
+        for (int i = 1; i < n; i++) {
+            Movie key = movieList.get(i);
+            int j = i - 1;
+
+            while (j >= 0 && movieList.get(j).getDurationMinutes() < key.getDurationMinutes()) {
+                movieList.set(j + 1, movieList.get(j));
+                j = j - 1;
+            }
+
+            movieList.set(j + 1, key);
+        }
+    }
+
+    // Search
+    public Movie binarySearchByTitle(String title) {
+        if (title == null) {
+            return null;
+        }
+
+        ArrayList<Movie> sorted = new ArrayList<Movie>();
+        for (int i = 0; i < movieList.size(); i++) {
+            sorted.add(movieList.get(i));
+        }
+
+        // Insertion sort by title A-Z
+        for (int i = 1; i < sorted.size(); i++) {
+            Movie key = sorted.get(i);
+            int j = i - 1;
+
+            while (j >= 0 && sorted.get(j).getTitle().compareToIgnoreCase(key.getTitle()) > 0) {
+                sorted.set(j + 1, sorted.get(j));
+                j--;
+            }
+            sorted.set(j + 1, key);
+        }
+
+        int low = 0;
+        int high = sorted.size() - 1;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            Movie midMovie = sorted.get(mid);
+
+            int comp = midMovie.getTitle().compareToIgnoreCase(title);
+
+            if (comp == 0) {
+                return midMovie;
+            } else if (comp < 0) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return null;
+    }
+
+    
+    public int getTotalMovieCount() {
+        return getTotalMovies();
+    }
+
+    public int getUniqueGenreCount() {
+        return getUniqueGenresCount();
+    }
+
+    public String getRecentlyAddedAsString() {
+        return getRecentlyAddedMoviesAsString();
+    }
+    
+    //Tickets sold
+    public void sellTicket() {
+        ticketsSold++;
+    }
+
+    public int getTicketsSold() {
+        return ticketsSold;
+    }
+
+
+    //Stack (for Undo Delete)
+    class MovieStack {
+        private model.Movie[] stack;
+        private int top;
+
+        public MovieStack(int size) {
+            stack = new model.Movie[size];
+            top = -1;
+        }
+
+        public boolean push(model.Movie movie) {
+            if (top == stack.length - 1) {
+                return false;
+            }
+            top++;
+            stack[top] = movie;
+            return true;
+        }
+
+        public model.Movie pop() {
+            if (top == -1) {
+                return null;
+            }
+            model.Movie movie = stack[top];
+            stack[top] = null;
+            top--;
+            return movie;
+        }
+
+        public boolean isEmpty() {
+            return top == -1;
+        }
+    }
+
+
+    // Queue (Recently Added)
+    class MovieQueue {
+        private model.Movie[] queue;
+        private int front;
+        private int rear;
+        private int count;
+
+        public MovieQueue(int size) {
+            queue = new model.Movie[size];
+            front = 0;
+            rear = -1;
+            count = 0;
+        }
+
+        public boolean enqueue(model.Movie movie) {
+            if (isFull()) {
+                return false;
+            }
+            rear = (rear + 1) % queue.length;
+            queue[rear] = movie;
+            count++;
+            return true;
+        }
+
+        public model.Movie dequeue() {
+            if (isEmpty()) {
+                return null;
+            }
+            model.Movie movie = queue[front];
+            queue[front] = null;
+            front = (front + 1) % queue.length;
+            count--;
+            return movie;
+        }
+
+        public boolean isEmpty() {
+            return count == 0;
+        }
+
+        public boolean isFull() {
+            return count == queue.length;
+        }
+
+        public java.util.ArrayList<model.Movie> toList() {
+            java.util.ArrayList<model.Movie> list = new java.util.ArrayList<model.Movie>();
+
+            int index = front;
+            for (int i = 0; i < count; i++) {
+                list.add(queue[index]);
+                index = (index + 1) % queue.length;
+            }
+
+            return list;
+        }
+    }
+
+
 }
+

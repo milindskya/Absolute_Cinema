@@ -9,14 +9,18 @@ package view;
  * @author LENOVO
  */
 public class EditPopUp extends javax.swing.JDialog {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(EditPopUp.class.getName());
 
-    /**
-     * Creates new form Edit
-     */
     private controller.MovieController controller;
     private model.Movie movieToEdit;
+
+    /**
+     * Creates new form EditPopUp
+     */
+    public EditPopUp(java.awt.Frame parent, boolean modal) {
+        super(parent, modal);
+        initComponents();
+        setLocationRelativeTo(parent);
+    }
 
     public void setController(controller.MovieController controller) {
         this.controller = controller;
@@ -24,102 +28,28 @@ public class EditPopUp extends javax.swing.JDialog {
 
     public void setMovieData(model.Movie movie) {
         this.movieToEdit = movie;
+
+        if (movie == null) {
+            return;
+        }
+
         jTextField1.setText(movie.getTitle());
         jComboBox1.setSelectedItem(movie.getGenre());
         jTextField2.setText(String.valueOf(movie.getYear()));
         jTextField3.setText(String.valueOf(movie.getDurationMinutes()));
     }
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {
-        // UPDATE BUTTON
-        if (movieToEdit == null || controller == null) return;
-
-        // VALIDATION
-        String title = jTextField1.getText().trim();
-        String yearStr = jTextField2.getText().trim();
-        String durationStr = jTextField3.getText().trim();
-        String genre = (String) jComboBox1.getSelectedItem();
 
 
-        if (util.ValidationUtil.isEmptyField(title) || util.ValidationUtil.isEmptyField(yearStr) || util.ValidationUtil.isEmptyField(durationStr)) {
-            javax.swing.JOptionPane.showMessageDialog(this, "All fields are required!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        if (!util.ValidationUtil.isValidNumber(yearStr)) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Year must be a number!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        if (!util.ValidationUtil.isValidNumber(durationStr)) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Duration must be a number!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        int year;
-        int duration;
-
-        try {
-            year = Integer.parseInt(yearStr);
-            duration = Integer.parseInt(durationStr);
-        } catch (NumberFormatException ex) {
-            javax.swing.JOptionPane.showMessageDialog(
-                this,
-                "Release Year and Duration must be whole numbers (e.g., 2024 and 120).",
-                "Validation Error",
-                javax.swing.JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
 
 
-        if (!util.ValidationUtil.isValidYear(year)) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Year must be between 1900 and 2030!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        if (!util.ValidationUtil.isPositiveInteger(duration)) {
-             javax.swing.JOptionPane.showMessageDialog(this, "Duration must be positive!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        // CHECK DUPLICATE TITLE (Excluding current movie ID)
-        if (controller.existsDuplicateTitle(title, movieToEdit.getId())) {
-             javax.swing.JOptionPane.showMessageDialog(this, "Movie with this title already exists!", "Validation Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        // PERFORM UPDATE
-        model.Movie updatedMovie = new model.Movie(movieToEdit.getId(), title, genre, year, duration);
-        controller.updateMovie(movieToEdit.getId(), updatedMovie);
-        javax.swing.JOptionPane.showMessageDialog(this, "Movie Updated Successfully!");
-        
-        this.dispose();
-    }
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
-        // CANCEL BUTTON
-        this.dispose();
-    }
-    // </editor-fold>
-
-    public EditPopUp(java.awt.Frame parent, boolean modal) {
-        super(parent, modal);
-        initComponents();
-        
-        // Add listeners manually
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
-            }
-        });
-        
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
-            }
-        });
-    }
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         jLabel1 = new javax.swing.JLabel();
@@ -146,8 +76,18 @@ public class EditPopUp extends javax.swing.JDialog {
         jLabel4.setText("Duration:");
 
         jButton1.setText("Cancel");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
 
         jButton2.setText("Update");
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -204,44 +144,86 @@ public class EditPopUp extends javax.swing.JDialog {
         );
 
         pack();
-    }// </editor-fold>                        
+    }// </editor-fold>//GEN-END:initComponents
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+            // UPDATE BUTTON
+            if (movieToEdit == null || controller == null) {
+                return;
             }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
 
-        /* Create and display the dialog */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                EditPopUp dialog = new EditPopUp(new javax.swing.JFrame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    @Override
-                    public void windowClosing(java.awt.event.WindowEvent e) {
-                        System.exit(0);
-                    }
-                });
-                dialog.setVisible(true);
+            String title = jTextField1.getText().trim();
+            String yearStr = jTextField2.getText().trim();
+            String durationStr = jTextField3.getText().trim();
+            String genre = (String) jComboBox1.getSelectedItem();
+
+            // Basic validation
+            if (util.ValidationUtil.isEmptyField(title)
+                    || util.ValidationUtil.isEmptyField(yearStr)
+                    || util.ValidationUtil.isEmptyField(durationStr)) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "All fields are required!",
+                        "Validation Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
             }
-        });
-    }
+
+            if (!util.ValidationUtil.isValidNumber(yearStr)) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Year must be a number!",
+                        "Validation Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            if (!util.ValidationUtil.isValidNumber(durationStr)) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Duration must be a number!",
+                        "Validation Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            int year = Integer.parseInt(yearStr);
+            int duration = Integer.parseInt(durationStr);
+
+            if (!util.ValidationUtil.isValidYear(year)) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Year must be between 1900 and 2100!",
+                        "Validation Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            if (!util.ValidationUtil.isPositiveInteger(duration)) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Duration must be greater than 0!",
+                        "Validation Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Duplicate title check (excluding current movie)
+            if (controller.existsDuplicateTitle(title, movieToEdit.getId())) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Movie with this title already exists!",
+                        "Validation Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            model.Movie updatedMovie = new model.Movie(movieToEdit.getId(), title, genre, year, duration);
+
+            controller.updateMovie(movieToEdit.getId(), updatedMovie);
+
+            javax.swing.JOptionPane.showMessageDialog(this, "Movie Updated Successfully!");
+            this.dispose();
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // Cancel
+        this.dispose();
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
