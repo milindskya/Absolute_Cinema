@@ -728,7 +728,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
-
+//Undo 
     private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
         boolean ok = controller.undoLastDelete();
         if (ok) {
@@ -740,7 +740,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
             javax.swing.JOptionPane.showMessageDialog(this, "Nothing to undo.");
         }
     }//GEN-LAST:event_jButton7ActionPerformed
-
+//Edit
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
         String id = getSelectedMovieId();
 
@@ -788,9 +788,9 @@ public class AdminMainFrame extends javax.swing.JFrame {
             loadTableData();
         }
     }//GEN-LAST:event_jButton3ActionPerformed
-
+//Clear
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // Clear search (Implementation for later)
+        // Clear search 
         jTextField2.setText("");
         loadTableData();
         jTable1.clearSelection();
@@ -799,13 +799,13 @@ public class AdminMainFrame extends javax.swing.JFrame {
     private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField2ActionPerformed
-
+//Logout
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // Logout button
         new LoginFrame().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jButton1ActionPerformed
-
+//Buy
     private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton9ActionPerformed
         int row = jTable1.getSelectedRow();
 
@@ -824,7 +824,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
     private void jComboBox2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox2ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jComboBox2ActionPerformed
-
+//Clear admin control
     private void jButton10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton10ActionPerformed
         jTextField6.setText("");
         jComboBox1.setSelectedIndex(0);

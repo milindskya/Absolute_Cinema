@@ -15,10 +15,10 @@ public class MovieController {
     private ArrayList<Movie> movieList;
     
 
-    // Custom Queue (MovieQueue.java)
+    // Custom Queue 
     private MovieQueue recentlyAddedQueue;
 
-    // Custom Stack (MovieStack.java)
+    // Custom Stack 
     private MovieStack deletedStack;
     
     //Stores no of ticket sold
@@ -242,7 +242,7 @@ public class MovieController {
         return output;
     }
 
-    // Sorting Release Date(Latest Release)
+    // Selection Sorting Release Date(Latest Release)
     public void sortByLatestRelease() {
         int n = movieList.size();
 
@@ -263,7 +263,7 @@ public class MovieController {
         }
     }
 
-    // Sorting Duration(Desc)
+    // Insertion Sorting Duration(Desc)
     public void sortByDuration() {
         int n = movieList.size();
 

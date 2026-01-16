@@ -145,9 +145,9 @@ public class EditPopUp extends javax.swing.JDialog {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
+//Update
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-            // UPDATE BUTTON
+           
             if (movieToEdit == null || controller == null) {
                 return;
             }
